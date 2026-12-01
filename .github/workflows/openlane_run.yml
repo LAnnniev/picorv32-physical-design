@@ -1,0 +1,20 @@
+name: OpenLane Flow on picorv32
+
+on:
+  workflow_dispatch:
+
+jobs:
+  run-openlane:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Run OpenLane container on design
+        run: |
+          docker run --rm \
+            -v "$(pwd):/openlane/designs/picorv32" \
+            -e PDK=sky130A \
+            efabless/openlane:latest \
+            sh -c "cd /openlane && ./flow.tcl -design /openlane/designs/picorv32 -tag ci_run"
