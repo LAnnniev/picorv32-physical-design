@@ -11,14 +11,12 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Run Yosys synthesis and stats on picorv32
+      - name: Check tools and sky130 files inside openlane container
         run: |
-          mkdir -p synth_out
           docker run --rm \
             -v "$(pwd):/work" \
-            -e PDK=sky130A \
             efabless/openlane:latest \
-            sh -c "yosys -p 'read_verilog /work/picorv32.v; hierarchy -check -top picorv32; synth -top picorv32; stat; write_verilog -noattr /work/synth_out/picorv32_synth.v' | tee /work/synth_out/yosys_synth.log"
+            sh -c "for cmd in yosys openroad magic netgen sta; do command -v \$cmd && \$cmd -version 2>/dev/null | head -n 2 || echo \"\$cmd: NOT FOUND\"; done; echo '--- sky130 search ---'; find / -name '*sky130*.lib' -o -name '*sky130*' -maxdepth 4 2>/dev/null | head -n 40"
 
       - name: Upload synthesis outputs
         uses: actions/upload-artifact@v4
