@@ -6,15 +6,15 @@ on:
 jobs:
   run-openlane:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 60
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Run OpenLane container on design
+      - name: Probe container layout and tools
         run: |
           docker run --rm \
-            -v "$(pwd):/openlane/designs/picorv32" \
+            -v "$(pwd):/work" \
             -e PDK=sky130A \
             efabless/openlane:latest \
-            sh -c "cd /openlane && ./flow.tcl -design /openlane/designs/picorv32 -tag ci_run"
+            sh -c "pwd; ls -la; ls -la / 2>/dev/null; find / -maxdepth 3 -name 'flow.tcl' -o -name 'openlane' -o -name 'librelane' 2>/dev/null; which yosys openroad magic netgen 2>/dev/null || true"
