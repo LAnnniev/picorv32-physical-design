@@ -11,10 +11,17 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Check openlane1 scripts and test yosys
+      - name: Run Yosys synthesis and stats on picorv32
         run: |
+          mkdir -p synth_out
           docker run --rm \
             -v "$(pwd):/work" \
             -e PDK=sky130A \
             efabless/openlane:latest \
-            sh -c "ls -la /openlane1; ls -la /openlane; yosys -V; yosys -p 'read_verilog /work/picorv32.v; proc; opt; stat'"
+            sh -c "yosys -p 'read_verilog /work/picorv32.v; hierarchy -check -top picorv32; synth -top picorv32; stat; write_verilog -noattr /work/synth_out/picorv32_synth.v' | tee /work/synth_out/yosys_synth.log"
+
+      - name: Upload synthesis outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: picorv32-synth-output
+          path: synth_out/
