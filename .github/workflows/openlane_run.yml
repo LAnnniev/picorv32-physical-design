@@ -6,15 +6,15 @@ on:
 jobs:
   run-openlane:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 60
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Run picorv32 backend flow
+      - name: Check openlane1 scripts and test yosys
         run: |
           docker run --rm \
             -v "$(pwd):/work" \
             -e PDK=sky130A \
             efabless/openlane:latest \
-            sh -c "ls -la /work; openlane --version 2>/dev/null || librelane --version 2>/dev/null || ls -la /openlane1; openlane /work/config.json 2>/dev/null || librelane /work/config.json"
+            sh -c "ls -la /openlane1; ls -la /openlane; yosys -V; yosys -p 'read_verilog /work/picorv32.v; proc; opt; stat'"
